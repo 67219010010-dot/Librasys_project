@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบห้องสมุด | ยืม-คืนหนังสือ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<header class="bg-indigo-700 text-white shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 py-5 flex flex-wrap justify-between items-center gap-3">
+    <div class="flex items-center gap-3">
+      <span class="text-4xl">📚</span>
+      <div>
+        <h1 class="text-xl font-bold">ระบบจัดการห้องสมุด</h1>
+        <p class="text-xs text-indigo-200">Library Management System | Dewey Decimal Classification</p>
+      </div>
+    </div>
+    <button onclick="openAddModal()"
+      class="bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-lg font-semibold">
+      + เพิ่มหนังสือใหม่
+    </button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- Dashboard -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card border-indigo-500">
+      <p>หนังสือทั้งหมด</p>
+      <h2 id="stat-total">0</h2>
+      <span>เล่ม</span>
+    </div>
+    <div class="stat-card border-emerald-500">
+      <p>พร้อมให้ยืม</p>
+      <h2 id="stat-available" class="text-emerald-600">0</h2>
+      <span>เล่ม</span>
+    </div>
+    <div class="stat-card border-amber-500">
+      <p>กำลังถูกยืม</p>
+      <h2 id="stat-borrowed" class="text-amber-600">0</h2>
+      <span>เล่ม</span>
+    </div>
+    <div class="stat-card border-red-500">
+      <p>เกินกำหนดคืน</p>
+      <h2 id="stat-overdue" class="text-red-600">0</h2>
+      <span>เล่ม</span>
+    </div>
+  </section>
+
+  <!-- Navigation -->
+  <nav class="bg-white rounded-xl shadow-sm p-2 mb-5 flex gap-2">
+    <button class="nav-btn active" onclick="showPage('books', this)">
+      📚 รายการหนังสือ
+    </button>
+    <button class="nav-btn" onclick="showPage('history', this)">
+      📋 ประวัติยืม-คืน
+    </button>
+  </nav>
+
+  <!-- Books page -->
+  <section id="booksPage">
+
+    <div class="bg-white rounded-xl p-4 shadow-sm mb-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div>
+        <label class="field-label">ค้นหาหนังสือ</label>
+        <input id="searchInput" class="field"
+          placeholder="ชื่อหนังสือ ผู้แต่ง เลข DDC"
+          oninput="renderBooks()">
+      </div>
+
+      <div>
+        <label class="field-label">หมวดหมู่ DDC</label>
+        <select id="categoryFilter" class="field" onchange="renderBooks()">
+          <option value="ALL">ทุกหมวดหมู่</option>
+          <option value="000">000 เบ็ดเตล็ด/คอมพิวเตอร์</option>
+          <option value="100">100 ปรัชญา/จิตวิทยา</option>
+          <option value="200">200 ศาสนา</option>
+          <option value="300">300 สังคมศาสตร์</option>
+          <option value="400">400 ภาษาศาสตร์</option>
+          <option value="500">500 วิทยาศาสตร์</option>
+          <option value="600">600 เทคโนโลยี</option>
+          <option value="700">700 ศิลปกรรม</option>
+          <option value="800">800 วรรณคดี</option>
+          <option value="900">900 ประวัติศาสตร์</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label">สถานะหนังสือ</label>
+        <select id="statusFilter" class="field" onchange="renderBooks()">
+          <option value="ALL">ทุกสถานะ</option>
+          <option value="available">พร้อมให้ยืม</option>
+          <option value="borrowed">กำลังถูกยืม</option>
+          <option value="overdue">เกินกำหนดคืน</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="flex justify-between items-center p-4 border-b">
+        <h2 class="font-bold text-lg">📖 รายการหนังสือ</h2>
+        <span id="bookCount" class="text-sm text-slate-500">0 รายการ</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th class="p-4">เลขหมู่ DDC</th>
+              <th class="p-4">หมวดหมู่</th>
+              <th class="p-4">ชื่อหนังสือ / ผู้แต่ง</th>
+              <th class="p-4">สถานะ / ผู้ยืม</th>
+              <th class="p-4 text-right">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="bookTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden text-center p-12 text-slate-400">
+        📚 ไม่พบรายการหนังสือ
+      </div>
+    </div>
+  </section>
+
+  <!-- History page -->
+  <section id="historyPage" class="hidden">
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="p-4 border-b">
+        <h2 class="font-bold text-lg">📋 ประวัติการยืมและคืนหนังสือ</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="p-4">หนังสือ</th>
+              <th class="p-4">ผู้ยืม</th>
+              <th class="p-4">วันที่ยืม</th>
+              <th class="p-4">กำหนดคืน</th>
+              <th class="p-4">วันที่คืนจริง</th>
+              <th class="p-4">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+      <div id="historyEmpty" class="hidden text-center p-10 text-slate-400">
+        ยังไม่มีประวัติการยืมหนังสือ
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Add/Edit Modal -->
+<div id="bookModal" class="modal hidden">
+  <div class="modal-box">
+    <h2 id="bookModalTitle" class="text-xl font-bold mb-5">เพิ่มหนังสือใหม่</h2>
+    <form id="bookForm" class="space-y-4">
+      <input type="hidden" id="editBookId">
+
+      <div>
+        <label class="field-label">เลขหมู่ทศนิยมดิวอี้</label>
+        <input id="bookDdc" class="field" required
+          pattern="[0-9]{3}(\.[0-9]+)?"
+          placeholder="เช่น 005.13 หรือ 895.913">
+      </div>
+
+      <div>
+        <label class="field-label">ชื่อหนังสือ</label>
+        <input id="bookTitle" class="field" required maxlength="200">
+      </div>
+
+      <div>
+        <label class="field-label">ชื่อผู้แต่ง</label>
+        <input id="bookAuthor" class="field" required maxlength="200">
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3">
+        <button type="button" onclick="closeModal()" class="btn-gray">ยกเลิก</button>
+        <button type="submit" class="btn-primary">บันทึกข้อมูล</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Borrow Modal -->
+<div id="borrowModal" class="modal hidden">
+  <div class="modal-box">
+    <h2 class="text-xl font-bold mb-2">📝 ยืมหนังสือ</h2>
+    <p id="borrowBookTitle" class="text-indigo-600 mb-5"></p>
+
+    <form id="borrowForm" class="space-y-4">
+      <input type="hidden" id="borrowBookId">
+
+      <div>
+        <label class="field-label">ชื่อ-นามสกุลผู้ยืม</label>
+        <input id="borrowerName" class="field" required maxlength="150">
+      </div>
+
+      <div>
+        <label class="field-label">วันที่กำหนดคืน</label>
+        <input id="dueDate" type="date" class="field" required>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeBorrowModal()" class="btn-gray">ยกเลิก</button>
+        <button type="submit" class="btn-primary">ยืนยันการยืม</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<footer class="text-center text-slate-400 text-xs py-8">
+  Library Management System | Dewey Decimal Classification
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
